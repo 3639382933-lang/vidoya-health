@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Share a reading · Vidoya Health</title>
+<style>
+  * { box-sizing: border-box }
+  body { font: 1.05rem/1.55 system-ui,sans-serif; color: #183b35; background: #f1f6f3; margin: 0 }
+  main { width: min(42rem,100%); margin: auto; padding: 2rem 1rem }
+  section { background: white; border: 1px solid #b9cec3; border-radius: 12px; padding: 1rem 1.25rem; margin-top: 1rem }
+  button { padding: .6rem 1rem; border-radius: .4rem; border: 1px solid #196954; color: #fff; background: #196954; font: inherit; margin: .2rem 0; cursor: pointer }
+  button:disabled { color: #59655f; background: #e9eeeb; border-color: #c7d5cf }
+  button:focus-visible { outline: 3px solid #a95111; outline-offset: 3px }
+  h1,h2 { line-height: 1.2 }
+</style>
+<main>
+  <h1>Share a reading</h1>
+  <p>Fictional example. Try granting access, reading as the clinic, then withdrawing permission. Reloading resets this demo.</p>
+  <section aria-labelledby="person">
+    <h2 id="person">Rowan’s record</h2>
+    <p>Blood pressure reading: 118/76 mmHg. Recorded on 8 April at 09:00.</p>
+    <p>River Clinic is requesting this reading and its recording time to prepare for Rowan’s visit. Permission lasts five minutes. Family records are outside its scope.</p>
+    <button id="grant">Share for five minutes</button>
+    <button id="revoke" disabled>Withdraw permission</button>
+    <p id="status" role="status">Permission has not been granted.</p>
+  </section>
+  <section aria-labelledby="clinic">
+    <h2 id="clinic">River Clinic’s view</h2>
+    <button id="read">Request the reading</button>
+    <p id="result" role="status">No request yet.</p>
+  </section>
+  <p>This local interface illustrates a permission decision. All sample data is embedded in the page. A deployed service must enforce permissions on the server for every request.</p>
+</main>
+<script>
+  const grant = document.getElementById('grant');
+  const revoke = document.getElementById('revoke');
+  const statusText = document.getElementById('status');
+  const result = document.getElementById('result');
+  let expiresAt = 0;
+  let expiryTimer;
+  function closeGrant(message) {
+    clearTimeout(expiryTimer);
+    expiresAt = 0;
+    grant.disabled = false;
+    revoke.disabled = true;
+    statusText.textContent = message;
+    result.textContent = 'A new request requires active permission.';
+  }
+  grant.onclick = () => {
+    expiresAt = Date.now() + 300000;
+    statusText.textContent = 'Permission active until ' + new Date(expiresAt).toLocaleTimeString() + '.';
+    grant.disabled = true;
+    revoke.disabled = false;
+    result.textContent = 'Ready to request this reading.';
+    expiryTimer = setTimeout(() => closeGrant('Permission expired.'), 300000);
+  };
+  revoke.onclick = () => closeGrant('Permission withdrawn.');
+  document.getElementById('read').onclick = () => {
+    if (expiresAt && Date.now() >= expiresAt) closeGrant('Permission expired.');
+    result.textContent = expiresAt ? '8 April, 09:00 · 118/76 mmHg.' : 'Access denied. Rowan has no active grant for River Clinic.';
+  };
+</script>
+</html>
